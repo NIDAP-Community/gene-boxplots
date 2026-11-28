@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Rootless Podman must preserve the host UID for bind-mounted inputs/outputs.
+userns_args=()
+if [[ "$(id -u)" != 0 ]]; then
+  case "$(docker --version 2>/dev/null)" in
+    *podman*) userns_args=(--userns=keep-id) ;;
+  esac
+fi
+
+
 if [[ "$#" -ne 2 ]]; then
   printf '%s\n' 'Usage: container/parity_test.sh <application-image> <canonical-omix-module-dir>' >&2
   exit 2
@@ -24,7 +33,7 @@ mkdir -p "${canonical_output}"
   --sample_column Sample --category_column Group --statistics_mode precomputed_deg \
   --output_dir /output
 
-docker run --rm --platform "${DOCKER_PLATFORM:-linux/amd64}" --workdir /output \
+docker run "${userns_args[@]}" --rm --platform "${DOCKER_PLATFORM:-linux/amd64}" --workdir /output \
   --user "$(id -u):$(id -g)" \
   --mount "type=bind,src=$(CDPATH= cd -- "${canonical_module_dir}" && pwd -P),dst=/omix/OMIX-Gene-Boxplots,readonly" \
   --mount "type=bind,src=${project_dir}/test_data,dst=/data,readonly" \

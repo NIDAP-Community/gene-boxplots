@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Rootless Podman must preserve the host UID for bind-mounted inputs/outputs.
+userns_args=()
+if [[ "$(id -u)" != 0 ]]; then
+  case "$(docker --version 2>/dev/null)" in
+    *podman*) userns_args=(--userns=keep-id) ;;
+  esac
+fi
+
+
 if [[ "$#" -lt 3 ]]; then
   printf '%s\n' 'Usage: container/run_docker.sh <image> <data_dir> <output_dir> [Gene Boxplots arguments]' >&2
   exit 2
@@ -15,7 +24,7 @@ mkdir -p "${output_dir}"
 data_dir="$(CDPATH= cd -- "${data_dir}" && pwd -P)"
 output_dir="$(CDPATH= cd -- "${output_dir}" && pwd -P)"
 
-exec docker run --rm \
+exec docker run "${userns_args[@]}" --rm \
   --platform "${DOCKER_PLATFORM:-linux/amd64}" \
   --user "$(id -u):$(id -g)" \
   --mount "type=bind,src=${data_dir},dst=/data,readonly" \
