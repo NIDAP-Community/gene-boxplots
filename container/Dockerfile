@@ -24,7 +24,8 @@ LABEL org.opencontainers.image.title="gene-boxplots" \
 
 RUN mkdir -p /data /output \
     && useradd --create-home --uid 10001 --shell /usr/sbin/nologin boxplots \
-    && chown --recursive boxplots:boxplots /app /data /output
+    && chown --recursive boxplots:boxplots /app /data /output \
+    && chmod --recursive a+rX /app
 
 ENV GENE_BOXPLOTS_IMAGE_REVISION=${VCS_REF} \
     GENE_BOXPLOTS_OMIX_SOURCE_COMMIT=6fe980d32b00bb9793ecc798689a174ff1559dd6 \
