@@ -17,16 +17,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: NIDAP-Community/OMIX
-          ref: 0ea6223129de6d98d69469027c19fa1887b59f6a
+          ref: 6fe980d32b00bb9793ecc798689a174ff1559dd6
           path: canonical-omix
-      - name: Verify pinned scientific export
+      - name: Verify canonical scientific export
         run: |
           set -euo pipefail
-          cmp R/Boxplot_with_Stats.R canonical-omix/modules/OMIX-Gene-Boxplots/R/Boxplot_with_Stats.R
-          cmp R/OMIX_Gene_Boxplots.R canonical-omix/modules/OMIX-Gene-Boxplots/R/OMIX_Gene_Boxplots.R
-          cmp scripts/run_gene_boxplots.R canonical-omix/modules/OMIX-Gene-Boxplots/scripts/run_gene_boxplots.R
-          cmp schemas/interface.yml canonical-omix/modules/OMIX-Gene-Boxplots/schemas/interface.yml
-          cmp module.yml canonical-omix/modules/OMIX-Gene-Boxplots/module.yml
+          for file in R/Boxplot_with_Stats.R R/OMIX_Gene_Boxplots.R R/Donor_Paired_Boxplots.R scripts/run_gene_boxplots.R schemas/interface.yml module.yml; do
+            cmp "$file" "canonical-omix/modules/OMIX-Gene-Boxplots/$file"
+          done
       - run: container/build_docker.sh gene-boxplots:ci
       - run: container/smoke_test.sh gene-boxplots:ci
       - run: container/parity_test.sh gene-boxplots:ci canonical-omix/modules/OMIX-Gene-Boxplots

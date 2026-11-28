@@ -39,6 +39,11 @@ write_result_bundle <- function(output_dir, arguments) {
     )),
     stringsAsFactors = FALSE
   )
+  paired_names <- paste0("gene_boxplot_", c("donor_pairs", "donor_selection_audit", "donor_matching_summary"), ".csv")
+  if (identical(option_value("--donor_matching", arguments), "required")) {
+    artifacts <- rbind(artifacts, data.frame(role=paired_names,
+      source=file.path(output_dir,paired_names),destination=file.path("tables",paired_names)))
+  }
   plot_source <- file.path(output_dir, "gene_boxplots")
 
   if (!all(file.exists(artifacts$source)) || !dir.exists(plot_source)) {
@@ -87,7 +92,7 @@ write_result_bundle <- function(output_dir, arguments) {
     "", "## Provenance", "",
     paste("- Application revision:", application_revision),
     paste("- Canonical OMIX source commit:", omix_source_commit),
-    "- Canonical OMIX module: OMIX-Gene-Boxplots (version 1.0.0; interface 1)",
+    "- Canonical OMIX module: OMIX-Gene-Boxplots (version 1.1.0; interface 1)",
     paste("- Pinned base image:", base_image),
     paste("- Completed UTC:", timestamp), "", "## Runtime", "",
     paste("-", names(runtime_versions), runtime_versions), "",
@@ -123,6 +128,9 @@ write_result_bundle <- function(output_dir, arguments) {
   )
   jsonlite::write_json(manifest, file.path(output_dir, "run_manifest.json"), auto_unbox = TRUE, pretty = TRUE)
 }
+
+# Preserve the application default without changing the canonical module default.
+if (is.null(option_value("--statistics_mode", args))) args <- c(args, "--statistics_mode", "within_plot")
 
 output_dir <- option_value("--output_dir", args)
 if (!is.null(output_dir)) {

@@ -10,6 +10,7 @@ COPY R/ R/
 COPY scripts/ scripts/
 COPY schemas/ schemas/
 COPY test_data/ test_data/
+COPY tests/ tests/
 COPY module.yml entrypoint.R OMIX_MODULE_SOURCE.md renv.lock ./
 
 ARG VCS_REF=unknown
@@ -26,8 +27,9 @@ RUN mkdir -p /data /output \
     && chown --recursive boxplots:boxplots /app /data /output
 
 ENV GENE_BOXPLOTS_IMAGE_REVISION=${VCS_REF} \
-    GENE_BOXPLOTS_OMIX_SOURCE_COMMIT=0ea6223129de6d98d69469027c19fa1887b59f6a \
+    GENE_BOXPLOTS_OMIX_SOURCE_COMMIT=6fe980d32b00bb9793ecc798689a174ff1559dd6 \
     GENE_BOXPLOTS_BASE_IMAGE=ghcr.io/nidap-community/omix-r-visualization@sha256:1d9f453b49412aa05e9d3420cd4b1b4ea0beac4923cb40572af38b0ae2a46830
 USER boxplots
+RUN Rscript --vanilla tests/test_donor_pairs.R
 ENTRYPOINT ["Rscript", "--vanilla", "/app/entrypoint.R"]
 CMD ["--help"]
