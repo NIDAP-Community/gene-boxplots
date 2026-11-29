@@ -39,6 +39,14 @@ write_result_bundle <- function(output_dir, arguments) {
     )),
     stringsAsFactors = FALSE
   )
+  if (identical(option_value("--donor_matching", arguments), "required")) {
+    paired_files <- c("gene_boxplot_donor_pairs.csv", "gene_boxplot_donor_selection_audit.csv",
+                      "gene_boxplot_donor_matching_summary.csv")
+    artifacts <- rbind(artifacts, data.frame(
+      role = c("Matched donor pairs", "Donor selection audit", "Donor matching summary"),
+      source = file.path(output_dir, paired_files),
+      destination = file.path("tables", paired_files), stringsAsFactors = FALSE))
+  }
   plot_source <- file.path(output_dir, "gene_boxplots")
 
   if (!all(file.exists(artifacts$source)) || !dir.exists(plot_source)) {
@@ -87,7 +95,7 @@ write_result_bundle <- function(output_dir, arguments) {
     "", "## Provenance", "",
     paste("- Application revision:", application_revision),
     paste("- Canonical OMIX source commit:", omix_source_commit),
-    "- Canonical OMIX module: OMIX-Gene-Boxplots (version 1.0.0; interface 1)",
+    "- Canonical OMIX module: OMIX-Gene-Boxplots (version 1.1.0; interface 1)",
     paste("- Pinned base image:", base_image),
     paste("- Completed UTC:", timestamp), "", "## Runtime", "",
     paste("-", names(runtime_versions), runtime_versions), "",

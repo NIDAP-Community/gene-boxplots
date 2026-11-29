@@ -16,6 +16,12 @@ The default `precomputed_deg` statistics mode also requires a compatible DEG
 result table. Alternatively, choose canonical `within_plot` or `none`
 explicitly; the application never silently changes statistical mode.
 
+For TCGA primary tumor/solid-normal donor pairs, use `--donor_matching required`
+with `--statistics_mode within_plot` or `none`, explicit categories, and
+metadata columns `donor_id`, `project_id`, and `sample_type_code`. Select
+`paired-t-test` or `paired-wilcoxon`, and optionally use `--connect_pairs true`.
+See the canonical module documentation for the matching policy and limits.
+
 ## Local CLI
 
 ```bash
@@ -46,6 +52,9 @@ writes a self-describing bundle:
 ├── figures/gene_boxplots/<gene>.png
 └── logs/sessionInfo.txt
 ```
+
+Matched runs additionally include donor pairs, selection audit, and matching
+summary CSV files under `tables/`.
 
 ## Container status
 

@@ -6,8 +6,8 @@
 | --- | --- |
 | Canonical module | `OMIX-Gene-Boxplots` |
 | Canonical path | `modules/OMIX-Gene-Boxplots/` |
-| OMIX source commit | `0ea6223129de6d98d69469027c19fa1887b59f6a` |
-| Module version | `1.0.0` |
+| OMIX source commit | `831369598ac789cd25be166698d3d14c1c5f4162` |
+| Module version | `1.1.0` |
 | Interface version | `1` |
 | Canonical tag | Pending; no tag exists for this snapshot |
 | Runtime profile | `r-visualization` |
@@ -16,11 +16,12 @@
 
 | Canonical file | Repository copy | SHA-256 |
 | --- | --- | --- |
-| `R/Boxplot_with_Stats.R` | `R/Boxplot_with_Stats.R` | `dd4ce18058849c8560b8f137b2d8ab9b1712c88fbbd256be3ecd505469620715` |
-| `R/OMIX_Gene_Boxplots.R` | `R/OMIX_Gene_Boxplots.R` | `9a5b8405b11347e63a7e2433356a55ec4c03f46fcbe09b1ef3bd5a3f142e6801` |
-| `scripts/run_gene_boxplots.R` | `scripts/run_gene_boxplots.R` | `72d219759d0b46a5da993fe1d969bc05f625fd930c2f2783de8853514c43ae70` |
-| `schemas/interface.yml` | `schemas/interface.yml` | `57f2aee00ad5cdbccbfdb6c78ef6c89d392d0f60506d2d5eacca61c9d3f28033` |
-| `module.yml` | `module.yml` | `4be79b82197b1c4604c165a77c5e1048fe0f71c1c2aa0f80d1b404226c702336` |
+| `R/Boxplot_with_Stats.R` | `R/Boxplot_with_Stats.R` | `20ec841cea5bb6d79510e502b317d77a3ff2453278a859d531b7c1fa0dcf15dd` |
+| `R/Donor_Paired_Boxplots.R` | `R/Donor_Paired_Boxplots.R` | `4c307a095d419f3838c31b4a0c87d18e2ce2c79d315a54c3ef1acf813885712d` |
+| `R/OMIX_Gene_Boxplots.R` | `R/OMIX_Gene_Boxplots.R` | `e0558cfe2a84c09cdaad1fcdec19ca643df2fbf655e3d85ff1ad2081763db56a` |
+| `scripts/run_gene_boxplots.R` | `scripts/run_gene_boxplots.R` | `8bd83e06cce445313a1c42ce125e5d1b18c413a0b8ba1ca2a7164443c17ec3dc` |
+| `schemas/interface.yml` | `schemas/interface.yml` | `dbccade1ef35d8285592fbc812ea9fe20f400ec37876d0085c8e2bb9b38d007f` |
+| `module.yml` | `module.yml` | `a7291223e33b565549b0e2f591bbe24d3512cb461c4004836039135b90141df4` |
 
 The scientific implementation is a pinned OMIX export. Do not edit it in this
 repository. Scientific or reusable-interface changes must be made, validated,

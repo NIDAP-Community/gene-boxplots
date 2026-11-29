@@ -37,4 +37,30 @@ docker run --rm --platform "${DOCKER_PLATFORM:-linux/amd64}" --workdir /output \
 cmp "${standalone_output}/tables/gene_boxplot_statistics.csv" "${canonical_output}/gene_boxplot_statistics.csv"
 cmp "${standalone_output}/tables/gene_boxplot_expression_long.csv" "${canonical_output}/gene_boxplot_expression_long.csv"
 cmp "${standalone_output}/tables/gene_boxplot_run_summary.csv" "${canonical_output}/gene_boxplot_run_summary.csv"
+
+for method in paired-t-test paired-wilcoxon; do
+paired_standalone="${parity_root}/${method}-standalone"
+paired_canonical="${parity_root}/${method}-canonical"
+mkdir -p "${paired_canonical}"
+paired_args=(--expression_table /data/paired-expression.tsv --metadata_table /data/paired-metadata.tsv
+  --genes GeneA,GeneB --categories Tumor,Normal --statistics_mode within_plot
+  --donor_matching required --statistical_method "${method}" --pvalue_type adjusted
+  --connect_pairs true --show_pair_subtitle true --image_dpi 60 --output_dir /output)
+"${script_dir}/run_docker.sh" "${application_image}" "${project_dir}/test_data" "${paired_standalone}" "${paired_args[@]}"
+docker run --rm --platform "${DOCKER_PLATFORM:-linux/amd64}" --workdir /output \
+  --user "$(id -u):$(id -g)" \
+  --mount "type=bind,src=$(CDPATH= cd -- "${canonical_module_dir}" && pwd -P),dst=/omix/OMIX-Gene-Boxplots,readonly" \
+  --mount "type=bind,src=${project_dir}/test_data,dst=/data,readonly" \
+  --mount "type=bind,src=${paired_canonical},dst=/output" \
+  --entrypoint Rscript "${runtime_image}" --vanilla /omix/OMIX-Gene-Boxplots/scripts/run_gene_boxplots.R "${paired_args[@]}"
+for file in gene_boxplot_statistics.csv gene_boxplot_expression_long.csv gene_boxplot_run_summary.csv \
+  gene_boxplot_donor_pairs.csv gene_boxplot_donor_selection_audit.csv gene_boxplot_donor_matching_summary.csv; do
+  cmp "${paired_standalone}/tables/${file}" "${paired_canonical}/${file}"
+done
+for file in 001_GeneA.png 002_GeneB.png; do
+  test -s "${paired_standalone}/figures/gene_boxplots/${file}"
+  test -s "${paired_canonical}/gene_boxplots/${file}"
+  cmp "${paired_standalone}/figures/gene_boxplots/${file}" "${paired_canonical}/gene_boxplots/${file}"
+done
+done
 printf 'Canonical/standalone Gene Boxplots parity passed: %s\n' "${parity_root}"
