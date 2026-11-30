@@ -39,7 +39,15 @@ write_result_bundle <- function(output_dir, arguments) {
     )),
     stringsAsFactors = FALSE
   )
-  if (identical(option_value("--donor_matching", arguments), "required")) {
+  summary_path <- file.path(output_dir, "gene_boxplot_run_summary.csv")
+  if (!file.exists(summary_path)) stop("Canonical run summary is missing.")
+  run_summary <- utils::read.csv(summary_path, stringsAsFactors = FALSE)
+  if (nrow(run_summary) != 1L || !"donor_matching" %in% names(run_summary)) {
+    # Existing independent summaries predate the donor_matching column.
+    if (nrow(run_summary) != 1L) stop("Canonical run summary must contain one row.")
+    matching_mode <- "none"
+  } else matching_mode <- run_summary$donor_matching[[1L]]
+  if (identical(matching_mode, "required")) {
     paired_files <- c("gene_boxplot_donor_pairs.csv", "gene_boxplot_donor_selection_audit.csv",
                       "gene_boxplot_donor_matching_summary.csv")
     artifacts <- rbind(artifacts, data.frame(

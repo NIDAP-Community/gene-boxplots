@@ -44,7 +44,7 @@ paired_canonical="${parity_root}/${method}-canonical"
 mkdir -p "${paired_canonical}"
 paired_args=(--expression_table /data/paired-expression.tsv --metadata_table /data/paired-metadata.tsv
   --genes GeneA,GeneB --categories Tumor,Normal --statistics_mode within_plot
-  --donor_matching required --statistical_method "${method}" --pvalue_type adjusted
+  --donor_matching req --statistical_method "${method}" --pvalue_type adjusted
   --connect_pairs true --show_pair_subtitle true --image_dpi 60 --output_dir /output)
 "${script_dir}/run_docker.sh" "${application_image}" "${project_dir}/test_data" "${paired_standalone}" "${paired_args[@]}"
 docker run --rm --platform "${DOCKER_PLATFORM:-linux/amd64}" --workdir /output \
@@ -56,6 +56,7 @@ docker run --rm --platform "${DOCKER_PLATFORM:-linux/amd64}" --workdir /output \
 for file in gene_boxplot_statistics.csv gene_boxplot_expression_long.csv gene_boxplot_run_summary.csv \
   gene_boxplot_donor_pairs.csv gene_boxplot_donor_selection_audit.csv gene_boxplot_donor_matching_summary.csv; do
   cmp "${paired_standalone}/tables/${file}" "${paired_canonical}/${file}"
+  grep -Fq "\"path\": \"tables/${file}\"" "${paired_standalone}/run_manifest.json"
 done
 for file in 001_GeneA.png 002_GeneB.png; do
   test -s "${paired_standalone}/figures/gene_boxplots/${file}"
