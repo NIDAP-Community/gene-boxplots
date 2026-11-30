@@ -38,12 +38,20 @@ cmp "${standalone_output}/tables/gene_boxplot_statistics.csv" "${canonical_outpu
 cmp "${standalone_output}/tables/gene_boxplot_expression_long.csv" "${canonical_output}/gene_boxplot_expression_long.csv"
 cmp "${standalone_output}/tables/gene_boxplot_run_summary.csv" "${canonical_output}/gene_boxplot_run_summary.csv"
 
+for scenario in standard generic; do
+if [[ "${scenario}" == generic ]]; then
+  metadata=paired-generic-metadata.tsv
+  categories=Before,After
+else
+  metadata=paired-metadata.tsv
+  categories=Tumor,Normal
+fi
 for method in paired-t-test paired-wilcoxon; do
-paired_standalone="${parity_root}/${method}-standalone"
-paired_canonical="${parity_root}/${method}-canonical"
+paired_standalone="${parity_root}/${scenario}-${method}-standalone"
+paired_canonical="${parity_root}/${scenario}-${method}-canonical"
 mkdir -p "${paired_canonical}"
-paired_args=(--expression_table /data/paired-expression.tsv --metadata_table /data/paired-metadata.tsv
-  --genes GeneA,GeneB --categories Tumor,Normal --statistics_mode within_plot
+paired_args=(--expression_table /data/paired-expression.tsv --metadata_table "/data/${metadata}"
+  --genes GeneA,GeneB --categories "${categories}" --statistics_mode within_plot
   --donor_matching req --statistical_method "${method}" --pvalue_type adjusted
   --connect_pairs true --show_pair_subtitle true --image_dpi 60 --output_dir /output)
 "${script_dir}/run_docker.sh" "${application_image}" "${project_dir}/test_data" "${paired_standalone}" "${paired_args[@]}"
@@ -64,4 +72,19 @@ for file in 001_GeneA.png 002_GeneB.png; do
   cmp "${paired_standalone}/figures/gene_boxplots/${file}" "${paired_canonical}/gene_boxplots/${file}"
 done
 done
+done
+invalid_input="${parity_root}/invalid-input"
+invalid_output="${parity_root}/invalid-output"
+mkdir -p "${invalid_input}"
+cp "${project_dir}/test_data/paired-expression.tsv" "${invalid_input}/expression.tsv"
+awk 'BEGIN {FS=OFS="\t"} NR==2 {$3="NA"} {print}' \
+  "${project_dir}/test_data/paired-generic-metadata.tsv" > "${invalid_input}/metadata.tsv"
+if "${script_dir}/run_docker.sh" "${application_image}" "${invalid_input}" "${invalid_output}" \
+  --expression_table /data/expression.tsv --metadata_table /data/metadata.tsv \
+  --genes GeneA,GeneB --categories Before,After --statistics_mode within_plot \
+  --donor_matching required --output_dir /output; then
+  printf '%s\n' 'Missing donor ID unexpectedly succeeded' >&2
+  exit 1
+fi
+test ! -e "${invalid_output}/run_manifest.json"
 printf 'Canonical/standalone Gene Boxplots parity passed: %s\n' "${parity_root}"

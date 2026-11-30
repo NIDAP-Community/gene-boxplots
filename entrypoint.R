@@ -103,7 +103,7 @@ write_result_bundle <- function(output_dir, arguments) {
     "", "## Provenance", "",
     paste("- Application revision:", application_revision),
     paste("- Canonical OMIX source commit:", omix_source_commit),
-    "- Canonical OMIX module: OMIX-Gene-Boxplots (version 1.1.0; interface 1)",
+    "- Canonical OMIX module: OMIX-Gene-Boxplots (version 2.0.0; interface 2)",
     paste("- Pinned base image:", base_image),
     paste("- Completed UTC:", timestamp), "", "## Runtime", "",
     paste("-", names(runtime_versions), runtime_versions), "",
