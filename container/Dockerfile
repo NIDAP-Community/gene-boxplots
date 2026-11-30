@@ -26,7 +26,7 @@ RUN mkdir -p /data /output \
     && chown --recursive boxplots:boxplots /app /data /output
 
 ENV GENE_BOXPLOTS_IMAGE_REVISION=${VCS_REF} \
-    GENE_BOXPLOTS_OMIX_SOURCE_COMMIT=0ea6223129de6d98d69469027c19fa1887b59f6a \
+    GENE_BOXPLOTS_OMIX_SOURCE_COMMIT=5092b8760550aff25c5d2510b58330849e9d78c7 \
     GENE_BOXPLOTS_BASE_IMAGE=ghcr.io/nidap-community/omix-r-visualization@sha256:1d9f453b49412aa05e9d3420cd4b1b4ea0beac4923cb40572af38b0ae2a46830
 USER boxplots
 ENTRYPOINT ["Rscript", "--vanilla", "/app/entrypoint.R"]

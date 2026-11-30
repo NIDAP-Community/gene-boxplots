@@ -1,4 +1,4 @@
-interface_version: 1
+interface_version: 2
 entrypoint: scripts/run_gene_boxplots.R
 control_classifications:
   public: User-settable controls for ordinary Gene Boxplots runs.
@@ -66,8 +66,27 @@ parameters:
   statistical_method:
     classification: public
     type: string
-    default: anova
-    allowed: [anova, t-test, kruskal]
+    default: auto
+    allowed: [auto, anova, t-test, kruskal, paired-wilcoxon, paired-t-test]
+    description: auto selects paired Wilcoxon for required matching, otherwise independent ANOVA.
+  donor_matching:
+    classification: public
+    type: string
+    default: none
+    allowed: [none, required]
+    description: required pairs the two selected categories by donor_id and optional project_id, with one complete-panel observation per donor and category.
+  connect_pairs:
+    classification: public
+    type: string
+    default: "false"
+    allowed: ["true", "false"]
+    description: Connect paired observations; requires donor_matching=required.
+  show_pair_subtitle:
+    classification: public
+    type: string
+    default: "false"
+    allowed: ["true", "false"]
+    description: Show donor count and paired-test name as an additive subtitle; requires donor_matching=required.
   p_adjust_method:
     classification: advanced
     type: string
@@ -170,3 +189,15 @@ outputs:
     path: gene_boxplot_run_summary.csv
     format: csv
     description: Effective statistics mode, duplicate aggregation, plotted-gene count, sample count, and retained categories.
+
+paired_output_contract:
+  enabled_when: donor_matching == required
+  matching_identity: donor_id plus project_id when present
+  pairs_columns: [project_id, donor_id, group1_sample_id, group2_sample_id, group1_category, group2_category]
+  expression_identity_columns: [donor_id, project_id, pair_id]
+  tables:
+    - gene_boxplot_donor_pairs.csv
+    - gene_boxplot_donor_selection_audit.csv
+    - gene_boxplot_donor_matching_summary.csv
+  adjustment_family: requested_genes_one_paired_contrast
+  difference_direction: group1_minus_group2

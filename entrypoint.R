@@ -39,6 +39,22 @@ write_result_bundle <- function(output_dir, arguments) {
     )),
     stringsAsFactors = FALSE
   )
+  summary_path <- file.path(output_dir, "gene_boxplot_run_summary.csv")
+  if (!file.exists(summary_path)) stop("Canonical run summary is missing.")
+  run_summary <- utils::read.csv(summary_path, stringsAsFactors = FALSE)
+  if (nrow(run_summary) != 1L || !"donor_matching" %in% names(run_summary)) {
+    # Existing independent summaries predate the donor_matching column.
+    if (nrow(run_summary) != 1L) stop("Canonical run summary must contain one row.")
+    matching_mode <- "none"
+  } else matching_mode <- run_summary$donor_matching[[1L]]
+  if (identical(matching_mode, "required")) {
+    paired_files <- c("gene_boxplot_donor_pairs.csv", "gene_boxplot_donor_selection_audit.csv",
+                      "gene_boxplot_donor_matching_summary.csv")
+    artifacts <- rbind(artifacts, data.frame(
+      role = c("Matched donor pairs", "Donor selection audit", "Donor matching summary"),
+      source = file.path(output_dir, paired_files),
+      destination = file.path("tables", paired_files), stringsAsFactors = FALSE))
+  }
   plot_source <- file.path(output_dir, "gene_boxplots")
 
   if (!all(file.exists(artifacts$source)) || !dir.exists(plot_source)) {
@@ -87,7 +103,7 @@ write_result_bundle <- function(output_dir, arguments) {
     "", "## Provenance", "",
     paste("- Application revision:", application_revision),
     paste("- Canonical OMIX source commit:", omix_source_commit),
-    "- Canonical OMIX module: OMIX-Gene-Boxplots (version 1.0.0; interface 1)",
+    "- Canonical OMIX module: OMIX-Gene-Boxplots (version 2.0.0; interface 2)",
     paste("- Pinned base image:", base_image),
     paste("- Completed UTC:", timestamp), "", "## Runtime", "",
     paste("-", names(runtime_versions), runtime_versions), "",
